@@ -144,6 +144,10 @@ with the asterisk for table grants to grant permissions on all tables in all
 schemas that match the given pattern. This is useful for date-partitioned
 schemas.
 
+Similarly, if a table name includes an asterisk (prefix or suffix), such as `events_*` or `*_backup`, then all tables
+that match this pattern will be included in the grant statement. This is useful for granting permissions to tables
+that follow a naming convention, such as date-partitioned tables or tables with common prefixes/suffixes.
+
 All entities must be explicitly referenced. For example, if a permission is
 granted to a schema or table then the database must be explicitly referenced for
 permissioning as well. Additionally, role membership must be explicit in the
@@ -222,6 +226,8 @@ roles:
                     - database_name.schema_partial_*.*
                     - database_name.*_schema_partial.*
                     - database_name.schema_name.table_name
+                    - database_name.schema_name.table_partial_*
+                    - database_name.schema_name.*_table_partial
                     ...
                 write:
                     - database_name.*.*
@@ -229,6 +235,8 @@ roles:
                     - database_name.schema_partial_*.*
                     - database_name.*_schema_partial.*
                     - database_name.schema_name.table_name
+                    - database_name.schema_name.table_partial_*
+                    - database_name.schema_name.*_table_partial
                     ...
 
         owns:

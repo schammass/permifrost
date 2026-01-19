@@ -218,11 +218,15 @@ class EntityGenerator:
                     " (Proper definition: DB.[SCHEMA | *].[TABLE | *])"
                 )
             elif name_parts[1] == "*" and name_parts[2] != "*":
-                error_messages.append(
-                    f"Name error: Not a valid table name: {table}"
-                    " (Can't have a Table name after selecting all schemas"
-                    " with *: DB.SCHEMA.[TABLE | *])"
-                )
+                # Allow partial table patterns with wildcard schemas only if table is also wildcard
+                # e.g., db.*.* is valid, but db.*.table is not
+                # However, db.schema.table_* is valid (partial table pattern)
+                if "*" not in name_parts[2]:
+                    error_messages.append(
+                        f"Name error: Not a valid table name: {table}"
+                        " (Can't have a Table name after selecting all schemas"
+                        " with *: DB.SCHEMA.[TABLE | *])"
+                    )
 
         return error_messages
 

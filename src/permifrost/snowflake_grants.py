@@ -1243,7 +1243,26 @@ class SnowflakeGrantsGenerator:
                         }
                     )
 
-            # TODO Future elif to have partial table name
+            # Partial table name pattern (e.g., table_prefix_* or *_table_suffix)
+            elif "*" in table_view_name:
+                # Get tables matching the pattern
+                for schema in fetched_schemas:
+                    matching_tables = conn.full_table_list(
+                        schema, table_view_name, read_table_list
+                    )
+                    matching_views = conn.full_table_list(
+                        schema, table_view_name, read_view_list
+                    )
+
+                    # Add matching tables to grant list
+                    for matched_table in matching_tables:
+                        read_grant_tables.append(matched_table)
+                        read_grant_tables_full.append(matched_table)
+
+                    # Add matching views to grant list
+                    for matched_view in matching_views:
+                        read_grant_views.append(matched_view)
+                        read_grant_views_full.append(matched_view)
 
             else:
                 # Else the table passed is a single entity
@@ -1494,7 +1513,26 @@ class SnowflakeGrantsGenerator:
                         }
                     )
 
-            # TODO Future elif to have partial table name
+            # Partial table name pattern (e.g., table_prefix_* or *_table_suffix)
+            elif "*" in table_view_name:
+                # Get tables matching the pattern
+                for schema in fetched_schemas:
+                    matching_tables = conn.full_table_list(
+                        schema, table_view_name, write_table_list
+                    )
+                    matching_views = conn.full_table_list(
+                        schema, table_view_name, write_view_list
+                    )
+
+                    # Add matching tables to grant list
+                    for matched_table in matching_tables:
+                        write_grant_tables.append(matched_table)
+                        write_grant_tables_full.append(matched_table)
+
+                    # Add matching views to grant list
+                    for matched_view in matching_views:
+                        write_grant_views.append(matched_view)
+                        write_grant_views_full.append(matched_view)
 
             else:
                 # Only one table/view to be granted permissions to

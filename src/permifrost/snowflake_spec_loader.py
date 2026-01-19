@@ -149,8 +149,10 @@ class SnowflakeSpecLoader:
             for db, tables in self.entities["tables_by_database"].items():
                 existing_tables = conn.show_tables(database=db)
                 for table in tables:
+                    # Skip validation for wildcard patterns (*, prefix_*, *_suffix)
+                    table_name = table.split(".")[-1] if "." in table else table
                     if (
-                        "*" not in table
+                        "*" not in table_name
                         and table not in existing_tables
                         and table not in views
                     ):

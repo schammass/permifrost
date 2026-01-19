@@ -350,6 +350,55 @@ class SnowflakeConnector:
 
         return fetched_schemas
 
+    def full_table_list(self, schema: str, table_pattern: str, existing_tables: List[str]) -> List[str]:
+        """
+        For a given table pattern, get all tables it may be referencing.
+
+        For example, if <db>.<schema>.* is given then all tables are returned.
+        If <db>.<schema>.<table_partial>_* is given, then all tables that match
+        the table partial pattern will be returned.
+        If a full table name is given, it will return that single table as a list.
+
+        This function can be enhanced in the future to handle more
+        complicated table names if necessary.
+
+        Args:
+            schema: The full schema name (database.schema)
+            table_pattern: The table name pattern (could be *, prefix_*, *_suffix, or exact name)
+            existing_tables: List of existing tables in the schema (full names: db.schema.table)
+
+        Returns a list of table names.
+        """
+        fetched_tables = []
+
+        # All Tables
+        if table_pattern == "*":
+            fetched_tables = existing_tables
+
+        # Prefix and suffix table matches
+        elif "*" in table_pattern:
+            for full_table in existing_tables:
+                # Extract just the table name from the full path
+                table_name = full_table.split(".")[-1].lower()
+                pattern_lower = table_pattern.lower()
+
+                if pattern_lower.endswith("*") and table_name.startswith(
+                    pattern_lower.split("*", 1)[0]
+                ):
+                    fetched_tables.append(full_table)
+                elif pattern_lower.startswith("*") and table_name.endswith(
+                    pattern_lower.split("*", 1)[1]
+                ):
+                    fetched_tables.append(full_table)
+
+        else:
+            # If no * in name, then return provided table name
+            full_table_name = f"{schema}.{table_pattern}"
+            if full_table_name in existing_tables:
+                fetched_tables = [full_table_name]
+
+        return fetched_tables
+
     @staticmethod
     def snowflaky(name: str) -> str:
         """

@@ -485,3 +485,88 @@ class TestSnowflakeConnector:
                 ]
             }
         }
+
+    def test_full_table_list_all_tables(self, mocker):
+        """Test full_table_list returns all tables when pattern is *"""
+        mocker.patch.object(SnowflakeConnector, "__init__", lambda x: None)
+        conn = SnowflakeConnector()
+
+        existing_tables = [
+            "db.schema.table_1",
+            "db.schema.table_2",
+            "db.schema.events_2024",
+        ]
+
+        result = conn.full_table_list("db.schema", "*", existing_tables)
+        assert result == existing_tables
+
+    def test_full_table_list_prefix_pattern(self, mocker):
+        """Test full_table_list returns tables matching prefix pattern"""
+        mocker.patch.object(SnowflakeConnector, "__init__", lambda x: None)
+        conn = SnowflakeConnector()
+
+        existing_tables = [
+            "db.schema.events_2024",
+            "db.schema.events_2025",
+            "db.schema.users_table",
+            "db.schema.other_table",
+        ]
+
+        result = conn.full_table_list("db.schema", "events_*", existing_tables)
+        assert result == ["db.schema.events_2024", "db.schema.events_2025"]
+
+    def test_full_table_list_suffix_pattern(self, mocker):
+        """Test full_table_list returns tables matching suffix pattern"""
+        mocker.patch.object(SnowflakeConnector, "__init__", lambda x: None)
+        conn = SnowflakeConnector()
+
+        existing_tables = [
+            "db.schema.table_backup",
+            "db.schema.users_backup",
+            "db.schema.events_archive",
+            "db.schema.other_table",
+        ]
+
+        result = conn.full_table_list("db.schema", "*_backup", existing_tables)
+        assert result == ["db.schema.table_backup", "db.schema.users_backup"]
+
+    def test_full_table_list_exact_match(self, mocker):
+        """Test full_table_list returns exact table when no wildcard"""
+        mocker.patch.object(SnowflakeConnector, "__init__", lambda x: None)
+        conn = SnowflakeConnector()
+
+        existing_tables = [
+            "db.schema.table_1",
+            "db.schema.table_2",
+            "db.schema.other_table",
+        ]
+
+        result = conn.full_table_list("db.schema", "table_1", existing_tables)
+        assert result == ["db.schema.table_1"]
+
+    def test_full_table_list_no_match(self, mocker):
+        """Test full_table_list returns empty list when no match"""
+        mocker.patch.object(SnowflakeConnector, "__init__", lambda x: None)
+        conn = SnowflakeConnector()
+
+        existing_tables = [
+            "db.schema.table_1",
+            "db.schema.table_2",
+        ]
+
+        result = conn.full_table_list("db.schema", "nonexistent_*", existing_tables)
+        assert result == []
+
+    def test_full_table_list_case_insensitive(self, mocker):
+        """Test full_table_list is case insensitive for pattern matching"""
+        mocker.patch.object(SnowflakeConnector, "__init__", lambda x: None)
+        conn = SnowflakeConnector()
+
+        existing_tables = [
+            "db.schema.EVENTS_2024",
+            "db.schema.events_2025",
+            "db.schema.other_table",
+        ]
+
+        result = conn.full_table_list("db.schema", "events_*", existing_tables)
+        assert result == ["db.schema.EVENTS_2024", "db.schema.events_2025"]
